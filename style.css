@@ -1,0 +1,89 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e0f2fe, #ede9fe, #fce7f3) fixed;
+  color: #1f2937;
+}
+
+h1 {
+  text-align: center;
+  color: white;
+  background: linear-gradient(90deg, #2563eb, #7c3aed, #db2777);
+  padding: 24px;
+  border-radius: 16px;
+}
+
+h2 {
+  color: #5b21b6;
+}
+
+a {
+  color: #6d28d9;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Home page tool cards */
+ul {
+  padding: 0;
+}
+
+li {
+  list-style: none;
+  margin-bottom: 14px;
+}
+
+li a {
+  display: block;
+  padding: 20px;
+  border-radius: 12px;
+  color: white;
+  font-size: 20px;
+  background: #2563eb;
+}
+
+li:nth-child(3n+2) a { background: #7c3aed; }
+li:nth-child(3n+3) a { background: #be185d; }
+
+li a:hover {
+  filter: brightness(1.12);
+}
+
+/* Boxes, inputs and buttons */
+section {
+  border-top: 6px solid #2563eb;
+  box-shadow: 0 4px 12px rgba(76, 29, 149, 0.12);
+}
+
+section:nth-of-type(even) {
+  border-top-color: #db2777;
+}
+
+input, textarea {
+  border: 2px solid #c4b5fd;
+  border-radius: 8px;
+  padding: 8px;
+  background: white;
+  max-width: 100%;
+}
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+}
+
+button:hover {
+  filter: brightness(1.12);
+}

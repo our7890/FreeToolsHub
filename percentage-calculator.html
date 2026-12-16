@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Percentage Calculator - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .icon { text-align: center; font-size: 90px; margin: 0; }
+    .card { background: white; padding: 24px 20px; margin-bottom: 16px; border-radius: 16px; border-top: 8px solid #db2777; text-align: center; box-shadow: 0 6px 18px rgba(76,29,149,.14); }
+    input, select { font-size: 17px; width: 190px; margin: 4px; }
+    .result { font-size: 22px; font-weight: 700; color: #6d28d9; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>Percentage Calculator</h1>
+  <p class="icon" aria-hidden="true">📊</p>
+  <div class="card">
+    <h2>What is X% of Y?</h2><input type="number" id="p" placeholder="Percent (X)" aria-label="Percent (X)"><input type="number" id="n" placeholder="Number (Y)" aria-label="Number (Y)">
+    <p><button id="b1">Calculate</button></p>
+    <p class="result" id="r1" role="status"></p>
+  </div>
+  <div class="card">
+    <h2>X is what percent of Y?</h2><input type="number" id="part" placeholder="Part (X)" aria-label="Part (X)"><input type="number" id="total" placeholder="Total (Y)" aria-label="Total (Y)">
+    <p><button id="b2">Calculate</button></p>
+    <p class="result" id="r2" role="status"></p>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const num = id => $(id).value === "" ? NaN : Number($(id).value);
+    const round = n => Math.round(n * 100) / 100;
+    $("b1").onclick = () => {
+      const v = num("p") * num("n") / 100;
+      $("r1").textContent = Number.isFinite(v) ? "Answer: " + round(v) : "Please fill both boxes.";
+    };
+    $("b2").onclick = () => {
+      const v = num("part") / num("total") * 100;
+      $("r2").textContent = Number.isFinite(v) ? "Answer: " + round(v) + "%" : "Please fill both boxes (total cannot be 0).";
+    };
+  </script>
+</body>
+</html>

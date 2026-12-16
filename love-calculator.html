@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love Calculator - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .icon { text-align: center; font-size: 90px; margin: 0; }
+    .card { background: white; padding: 24px 20px; margin-bottom: 16px; border-radius: 16px; border-top: 8px solid #db2777; text-align: center; box-shadow: 0 6px 18px rgba(76,29,149,.14); }
+    input, select { font-size: 17px; width: 190px; margin: 4px; }
+    .result { font-size: 22px; font-weight: 700; color: #6d28d9; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>Love Calculator</h1>
+  <p class="icon" aria-hidden="true">💖</p>
+  <div class="card">
+    <input type="text" id="a" placeholder="Your name" aria-label="Your name"><input type="text" id="z" placeholder="Partner name" aria-label="Partner name">
+    <p><button id="b">Calculate</button></p>
+    <p class="result" id="r" role="status"></p>
+  </div>
+  <p style="text-align:center">Just for fun. The score is made up from the letters in the names.</p>
+  <script>
+    const $ = id => document.getElementById(id);
+    const num = id => $(id).value === "" ? NaN : Number($(id).value);
+    const round = n => Math.round(n * 100) / 100;
+    $("b").onclick = () => {
+      const a = $("a").value.trim().toLowerCase(), z = $("z").value.trim().toLowerCase();
+      if (!a || !z) {
+        $("r").textContent = "Please enter both names.";
+        return;
+      }
+      let sum = 0;
+      for (const letter of [a, z].sort().join("+")) sum = (sum * 31 + letter.codePointAt(0)) % 9973;
+      $("r").textContent = "💕 Love score: " + (40 + sum % 61) + "%";
+    };
+  </script>
+</body>
+</html>

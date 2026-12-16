@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Counter - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .art { display: block; width: 100%; max-width: 320px; margin: 0 auto 16px; }
+    .card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 6px 18px rgba(76,29,149,.14); text-align: center; }
+    textarea { width: 100%; font-size: 16px; }
+    .stats { display: flex; gap: 12px; margin: 14px 0; }
+    .stats div { flex: 1; padding: 14px 4px; border-radius: 12px; background: #ede9fe; }
+    .stats b { display: block; font-size: 30px; color: #6d28d9; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>Word Counter</h1>
+  <svg class="art" viewBox="0 0 320 170" role="img" aria-label="Paper and pencil">
+    <ellipse cx="160" cy="90" rx="150" ry="75" fill="#ddd6fe"/>
+    <rect x="95" y="15" width="115" height="140" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="4"/>
+    <path d="M113 45h78M113 68h78M113 91h60M113 114h70" stroke="#93c5fd" stroke-width="8" stroke-linecap="round"/>
+    <g transform="rotate(35 230 85)">
+      <rect x="220" y="30" width="22" height="90" fill="#fbbf24"/>
+      <rect x="220" y="18" width="22" height="14" rx="4" fill="#db2777"/>
+      <path d="M220 120h22l-11 24z" fill="#92400e"/>
+    </g>
+  </svg>
+  <div class="card">
+    <textarea id="text" rows="9" placeholder="Type your text here..."></textarea>
+    <div class="stats">
+      <div><b id="words">0</b>Words</div>
+      <div><b id="chars">0</b>Characters</div>
+      <div><b id="mins">0</b>Min read</div>
+    </div>
+    <button id="clear">Clear text</button>
+  </div>
+
+  <script>
+    const box = document.getElementById("text");
+    function count() {
+      const text = box.value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      document.getElementById("words").textContent = words;
+      document.getElementById("chars").textContent = box.value.length;
+      document.getElementById("mins").textContent = Math.ceil(words / 200);
+    }
+    box.addEventListener("input", count);
+    document.getElementById("clear").addEventListener("click", function () {
+      box.value = "";
+      count();
+    });
+  </script>
+</body>
+</html>

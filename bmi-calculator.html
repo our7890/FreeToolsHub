@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .art { display: block; width: 100%; max-width: 280px; margin: 0 auto 16px; }
+    .card { background: white; padding: 28px 20px; border-radius: 16px; border-top: 8px solid #db2777; text-align: center; box-shadow: 0 6px 18px rgba(76,29,149,.14); }
+    .card label { display: inline-block; margin: 6px; font-weight: 700; color: #5b21b6; }
+    .card input { display: block; width: 130px; font-size: 18px; text-align: center; }
+    #result { margin-top: 18px; padding: 18px; border-radius: 12px; color: white; font-size: 20px; font-weight: 700; background: #7c3aed; }
+    #result:empty { display: none; }
+    small { display: block; margin-top: 14px; color: #4b5563; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>BMI Calculator</h1>
+
+  <svg class="art" viewBox="0 0 320 170" role="img" aria-label="Weighing scale">
+    <ellipse cx="160" cy="90" rx="150" ry="75" fill="#dbeafe"/>
+    <rect x="90" y="25" width="140" height="130" rx="24" fill="#7c3aed"/>
+    <path d="M115 80a45 45 0 0 1 90 0z" fill="#fff"/>
+    <path d="M160 80l20-28" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="160" cy="80" r="7" fill="#1f2937"/>
+    <path d="M118 115h30M172 115h30" stroke="#c4b5fd" stroke-width="12" stroke-linecap="round"/>
+  </svg>
+
+  <div class="card">
+    <label>Weight (kg)<input type="number" id="kg" min="1"></label>
+    <label>Height (feet)<input type="number" id="ft" min="1"></label>
+    <label>Inches<input type="number" id="in" min="0" max="11" value="0"></label>
+    <p><button id="btn">Calculate BMI</button></p>
+    <div id="result" role="status"></div>
+    <small>For adults (20+). BMI is only a rough guide, not a diagnosis. For many Asian adults, health risk can start at a BMI of 23.</small>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    $("btn").addEventListener("click", function () {
+      const kg = Number($("kg").value);
+      const ft = Number($("ft").value);
+      const inch = Number($("in").value);
+      const metres = (ft * 12 + inch) * 0.0254;
+      const box = $("result");
+
+      if (kg <= 0 || ft <= 0 || inch < 0 || inch >= 12) {
+        box.style.background = "#be123c";
+        box.textContent = "Please enter a valid weight and height.";
+        return;
+      }
+
+      const bmi = Math.round(kg / (metres * metres) * 10) / 10;
+      let type = "Obesity", colour = "#be123c";
+      if (bmi < 18.5) { type = "Underweight"; colour = "#1d4ed8"; }
+      else if (bmi < 25) { type = "Healthy weight"; colour = "#15803d"; }
+      else if (bmi < 30) { type = "Overweight"; colour = "#b45309"; }
+
+      box.style.background = colour;
+      box.textContent = "Your BMI is " + bmi.toFixed(1) + " (" + type + ")";
+    });
+  </script>
+</body>
+</html>

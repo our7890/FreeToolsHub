@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Age Calculator - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .art { display: block; width: 100%; max-width: 320px; margin: 0 auto 16px; }
+    .card { background: white; padding: 20px; border-radius: 16px; box-shadow: 0 6px 18px rgba(76,29,149,.14); text-align: center; }
+    textarea { width: 100%; font-size: 16px; }
+    .stats { display: flex; gap: 12px; margin: 14px 0; }
+    .stats div { flex: 1; padding: 14px 4px; border-radius: 12px; background: #ede9fe; }
+    .stats b { display: block; font-size: 30px; color: #6d28d9; }
+    .card { border-top: 8px solid #db2777; padding: 28px 20px; }
+    label { font-size: 22px; font-weight: 700; color: #5b21b6; }
+    input[type=date] { font-size: 18px; }
+    button { font-size: 17px; border-radius: 30px; padding: 12px 28px; background: linear-gradient(90deg, #7c3aed, #db2777); }
+    .stats div { color: white; font-weight: 600; box-shadow: 0 8px 16px rgba(76,29,149,.22); }
+    .stats div b { color: white; font-size: 44px; }
+    .stats div:nth-child(1) { background: linear-gradient(135deg, #1d4ed8, #4f46e5); }
+    .stats div:nth-child(2) { background: linear-gradient(135deg, #7c3aed, #9333ea); }
+    .stats div:nth-child(3) { background: linear-gradient(135deg, #db2777, #be123c); }
+    #msg { font-size: 18px; font-weight: 600; color: #be185d; }
+    .art { max-width: 280px; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>Age Calculator</h1>
+  <svg class="art" viewBox="0 0 320 170" role="img" aria-label="Birthday cake">
+    <ellipse cx="160" cy="90" rx="150" ry="75" fill="#fce7f3"/>
+    <rect x="85" y="95" width="150" height="55" rx="10" fill="#7c3aed"/>
+    <rect x="105" y="60" width="110" height="40" rx="10" fill="#db2777"/>
+    <path d="M85 112q19 18 37 0t38 0t38 0t37 0" fill="none" stroke="#fff" stroke-width="7"/>
+    <path d="M130 60V35M160 60V35M190 60V35" stroke="#2563eb" stroke-width="8"/>
+    <g fill="#f59e0b"><circle cx="130" cy="25" r="7"/><circle cx="160" cy="25" r="7"/><circle cx="190" cy="25" r="7"/></g>
+    <path d="M70 152h180" stroke="#5b21b6" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <div class="card">
+    <p><label for="dob">Date of birth</label></p>
+    <input type="date" id="dob">
+    <button id="btn">Calculate</button>
+    <div class="stats">
+      <div><b id="y">-</b>Years</div>
+      <div><b id="m">-</b>Months</div>
+      <div><b id="d">-</b>Days</div>
+    </div>
+    <p id="msg" role="status"></p>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    $("btn").addEventListener("click", function () {
+      const value = $("dob").value;
+      const dob = new Date(value + "T00:00");
+      const today = new Date();
+
+      if (!value || dob > today) {
+        $("y").textContent = $("m").textContent = $("d").textContent = "-";
+        $("msg").textContent = "Please select a valid date of birth.";
+        return;
+      }
+
+      let years = today.getFullYear() - dob.getFullYear();
+      let months = today.getMonth() - dob.getMonth();
+      let days = today.getDate() - dob.getDate();
+
+      if (days < 0) {
+        months--;
+        const lastMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        days = today.getDate() + Math.max(lastMonthDays - dob.getDate(), 0);
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      $("y").textContent = years;
+      $("m").textContent = months;
+      $("d").textContent = days;
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const next = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+      if (next < start) next.setFullYear(next.getFullYear() + 1);
+      const left = Math.round((next - start) / 86400000);
+      $("msg").textContent = left === 0 ? "🎉 Happy Birthday!" : "🎈 Days until your next birthday: " + left;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Tools - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    section { background: white; padding: 16px; margin-bottom: 14px; border-radius: 8px; }
+    section h2 { margin-top: 0; font-size: 20px; }
+    input, textarea, button { font-size: 15px; margin: 4px 0; max-width: 100%; }
+    textarea { width: 100%; box-sizing: border-box; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>PDF Tools</h1>
+  <p id="msg" role="status" style="position:sticky; top:0; background:#fff3c4; padding:8px;">Choose a tool.</p>
+
+  <section>
+    <h2>Image to PDF</h2>
+    <input type="file" id="imgs" accept="image/jpeg,image/png" multiple>
+    <button onclick="run(imageToPdf)">Convert to PDF</button>
+  </section>
+
+  <section>
+    <h2>PDF to Text</h2>
+    <input type="file" id="textPdf" accept="application/pdf">
+    <button onclick="run(pdfToText)">Extract text</button>
+    <textarea id="output" rows="8" placeholder="Extracted text appears here"></textarea>
+  </section>
+
+  <section>
+    <h2>PDF to JPG</h2>
+    <input type="file" id="jpgPdf" accept="application/pdf">
+    <button onclick="run(pdfToJpg)">Download images</button>
+  </section>
+
+  <section>
+    <h2>Text to PDF</h2>
+    <textarea id="input" rows="6" placeholder="Type or paste English text"></textarea>
+    <button onclick="run(textToPdf)">Download PDF</button>
+  </section>
+
+  <section>
+    <h2>Merge PDF</h2>
+    <input type="file" id="pdfs" accept="application/pdf" multiple>
+    <button onclick="run(mergePdf)">Merge and download</button>
+  </section>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const $ = id => document.getElementById(id);
+
+    async function run(tool) {
+      $("msg").textContent = "Working...";
+      try {
+        $("msg").textContent = await tool();
+      } catch (error) {
+        $("msg").textContent = "Something went wrong. Check the file (password-protected PDFs may not work).";
+      }
+    }
+
+    function save(blob, name) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    async function openPdf(id) {
+      const file = $(id).files[0];
+      if (!file) return null;
+      return pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+    }
+
+    async function imageToPdf() {
+      const files = $("imgs").files;
+      if (!files.length) return "Please select an image.";
+      const pdf = new jspdf.jsPDF();
+      for (let i = 0; i < files.length; i++) {
+        const img = await createImageBitmap(files[i]);
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, img.width, img.height);
+        ctx.drawImage(img, 0, 0);
+        const s = Math.min(190 / img.width, 277 / img.height);
+        const w = img.width * s, h = img.height * s;
+        if (i > 0) pdf.addPage();
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", (210 - w) / 2, (297 - h) / 2, w, h);
+      }
+      pdf.save("images.pdf");
+      return "PDF downloaded.";
+    }
+
+    async function pdfToText() {
+      const pdf = await openPdf("textPdf");
+      if (!pdf) return "Please select a PDF.";
+      let text = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const content = await (await pdf.getPage(i)).getTextContent();
+        text += content.items.map(item => item.str + (item.hasEOL ? "\n" : "")).join("") + "\n\n";
+      }
+      $("output").value = text.trim();
+      return text.trim() ? "Text extracted." : "No text found. This PDF may be a scanned image.";
+    }
+
+    async function pdfToJpg() {
+      const pdf = await openPdf("jpgPdf");
+      if (!pdf) return "Please select a PDF.";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+        const blob = await new Promise(done => canvas.toBlob(done, "image/jpeg", 0.92));
+        save(blob, "page-" + i + ".jpg");
+      }
+      return "Images downloaded. Allow multiple downloads if the browser asks.";
+    }
+
+    async function textToPdf() {
+      const text = $("input").value.trim();
+      if (!text) return "Please type some text.";
+      const pdf = new jspdf.jsPDF();
+      pdf.setFontSize(12);
+      let y = 20;
+      for (const line of pdf.splitTextToSize(text, 180)) {
+        if (y > 280) { pdf.addPage(); y = 20; }
+        pdf.text(line, 15, y);
+        y += 6;
+      }
+      pdf.save("text.pdf");
+      return "PDF downloaded.";
+    }
+
+    async function mergePdf() {
+      const files = $("pdfs").files;
+      if (files.length < 2) return "Please select at least two PDFs.";
+      const merged = await PDFLib.PDFDocument.create();
+      for (const file of files) {
+        const doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const pages = await merged.copyPages(doc, doc.getPageIndices());
+        pages.forEach(page => merged.addPage(page));
+      }
+      save(new Blob([await merged.save()], { type: "application/pdf" }), "merged.pdf");
+      return "Merged PDF downloaded.";
+    }
+  </script>
+</body>
+</html>

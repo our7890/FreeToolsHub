@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Compressor - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .card { background: white; padding: 24px 20px; border-radius: 16px; border-top: 8px solid #db2777; box-shadow: 0 6px 18px rgba(76,29,149,.14); }
+    .card input, .card textarea { display: block; width: 100%; margin: 6px 0 14px; font: inherit; }
+    label { font-weight: 600; color: #5b21b6; }
+    #msg { font-weight: 700; color: #6d28d9; }
+    #preview { display: block; max-width: 100%; max-height: 300px; margin: 10px auto; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>Image Compressor</h1>
+  <div class="card">
+    <label for="file">Choose a photo</label>
+    <input type="file" id="file" accept="image/jpeg,image/png">
+    <label for="kb">Maximum size (KB)</label>
+    <input type="number" id="kb" value="100" min="10">
+    <button id="go">Compress and download</button>
+    <img id="preview" alt="" hidden>
+    <p id="msg" role="status"></p>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    $("go").onclick = async () => {
+      const file = $("file").files[0];
+      const max = Number($("kb").value) * 1024;
+      if (!file || !(max >= 10240)) {
+        $("msg").textContent = "Choose a photo and a size of at least 10 KB.";
+        return;
+      }
+      try {
+        $("msg").textContent = "Compressing...";
+        const img = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        let blob;
+        // Lower the quality first, then make the picture smaller until it fits
+        for (let scale = 1; scale > 0.05; scale *= 0.85) {
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          ctx.fillStyle = "white";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          for (let q = 0.92; q >= 0.5; q -= 0.07) {
+            blob = await new Promise(done => canvas.toBlob(done, "image/jpeg", q));
+            if (blob.size <= max) break;
+          }
+          if (blob.size <= max) break;
+        }
+        if (blob.size > max) {
+          $("msg").textContent = "Could not reach that size. Try a bigger limit.";
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        $("preview").src = url;
+        $("preview").hidden = false;
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "compressed.jpg";
+        a.click();
+        $("msg").textContent = Math.round(file.size / 1024) + " KB → " + Math.ceil(blob.size / 1024) + " KB (" + canvas.width + " × " + canvas.height + ")";
+      } catch (error) {
+        $("msg").textContent = "Could not read this image.";
+      }
+    };
+  </script>
+</body>
+</html>

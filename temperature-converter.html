@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temperature Converter - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .icon { text-align: center; font-size: 90px; margin: 0; }
+    .card { background: white; padding: 24px 20px; margin-bottom: 16px; border-radius: 16px; border-top: 8px solid #db2777; text-align: center; box-shadow: 0 6px 18px rgba(76,29,149,.14); }
+    input, select { font-size: 17px; width: 190px; margin: 4px; }
+    .result { font-size: 22px; font-weight: 700; color: #6d28d9; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>Temperature Converter</h1>
+  <p class="icon" aria-hidden="true">🌡️</p>
+  <div class="card">
+    <input type="number" id="t" placeholder="Temperature" aria-label="Temperature"><select id="unit" aria-label="Unit"><option value="C">Celsius</option><option value="F">Fahrenheit</option><option value="K">Kelvin</option></select>
+    <p><button id="b">Calculate</button></p>
+    <p class="result" id="r" role="status"></p>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const num = id => $(id).value === "" ? NaN : Number($(id).value);
+    const round = n => Math.round(n * 100) / 100;
+    $("b").onclick = () => {
+      const t = num("t"), unit = $("unit").value;
+      const c = unit === "F" ? (t - 32) * 5 / 9 : unit === "K" ? t - 273.15 : t;
+      if (!(c >= -273.15)) {
+        $("r").textContent = "Enter a valid temperature.";
+        return;
+      }
+      $("r").textContent = round(c) + " °C  |  " + round(c * 9 / 5 + 32) + " °F  |  " + round(c + 273.15) + " K";
+    };
+  </script>
+</body>
+</html>

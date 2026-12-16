@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Maker - FreeToolsHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .card { background: white; padding: 24px 20px; border-radius: 16px; border-top: 8px solid #db2777; box-shadow: 0 6px 18px rgba(76,29,149,.14); }
+    .card input, .card textarea { display: block; width: 100%; margin: 6px 0 14px; font: inherit; }
+    label { font-weight: 600; color: #5b21b6; }
+    #msg { font-weight: 700; color: #6d28d9; }
+    #preview { display: block; max-width: 100%; max-height: 300px; margin: 10px auto; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <p><a href="index.html">← Home</a></p>
+  <h1>CV Maker</h1>
+  <div class="card">
+    <label for="name">Full name</label>
+    <input type="text" id="name" >
+    <label for="job">Job title</label>
+    <input type="text" id="job" >
+    <label for="contact">Phone, email, city</label>
+    <input type="text" id="contact" >
+    <label for="about">Profile</label>
+    <textarea id="about" rows="3" placeholder="A few lines about you"></textarea>
+    <label for="edu">Education</label>
+    <textarea id="edu" rows="3" placeholder="One item per line"></textarea>
+    <label for="exp">Experience</label>
+    <textarea id="exp" rows="3" placeholder="One item per line"></textarea>
+    <label for="skills">Skills</label>
+    <textarea id="skills" rows="3" placeholder="One item per line"></textarea>
+    <button id="go">Download CV (PDF)</button>
+    <p id="msg" role="status"></p>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    $("go").onclick = () => {
+      const val = id => $(id).value.trim();
+      if (!val("name") || !val("contact")) {
+        $("msg").textContent = "Please enter your name and contact details.";
+        return;
+      }
+      try {
+        const pdf = new jspdf.jsPDF();
+        let y = 22;
+        function write(text, size, bold) {
+          pdf.setFont("helvetica", bold ? "bold" : "normal");
+          pdf.setFontSize(size);
+          for (const line of pdf.splitTextToSize(text, 180)) {
+            if (y > 282) { pdf.addPage(); y = 20; }
+            pdf.text(line, 15, y);
+            y += size * 0.5;
+          }
+        }
+        write(val("name"), 24, true);
+        if (val("job")) write(val("job"), 14);
+        write(val("contact"), 11);
+        for (const [id, title] of [["about", "Profile"], ["edu", "Education"], ["exp", "Experience"], ["skills", "Skills"]]) {
+          if (!val(id)) continue;
+          y += 6;
+          pdf.setTextColor(91, 33, 182);
+          write(title, 14, true);
+          pdf.setDrawColor(91, 33, 182);
+          pdf.line(15, y - 4, 195, y - 4);
+          y += 2;
+          pdf.setTextColor(0);
+          write(val(id), 11);
+        }
+        pdf.save("my-cv.pdf");
+        $("msg").textContent = "Your CV has been downloaded.";
+      } catch (error) {
+        $("msg").textContent = "Could not create the PDF. Check your internet connection.";
+      }
+    };
+  </script>
+</body>
+</html>
